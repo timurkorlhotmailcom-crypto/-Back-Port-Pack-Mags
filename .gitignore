@@ -1,0 +1,19 @@
+# build output / local scripts
+build/
+.buildobj/
+bin/
+obj/
+*.rsp
+*.user
+*.log
+
+# local release archives and version backups (attach the release zip to GitHub Releases instead)
+dist/
+backups/
+
+# editors / OS
+.vs/
+.idea/
+*.swp
+Thumbs.db
+.~lock.*

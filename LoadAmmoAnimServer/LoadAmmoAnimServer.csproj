@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>annotations</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <RootNamespace>LoadAmmoAnimMod</RootNamespace>
+    <AssemblyName>LoadAmmoAnimServer</AssemblyName>
+    <Version>$(ModVersion)</Version>
+    <Authors>Manimal</Authors>
+    <LangVersion>latest</LangVersion>
+    <NoWarn>CS1705;CS8632</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="SPTarkov.Server.Core">
+      <HintPath>$(SptServerDir)\SPTarkov.Server.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SPTarkov.Common">
+      <HintPath>$(SptServerDir)\SPTarkov.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SPTarkov.DI">
+      <HintPath>$(SptServerDir)\SPTarkov.DI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SemanticVersioning">
+      <HintPath>$(SptServerDir)\SemanticVersioning.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="GenerateBuildInfo" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <BuildInfoFile>$(IntermediateOutputPath)BuildInfo.g.cs</BuildInfoFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <_BuildInfoLines Remove="@(_BuildInfoLines)" />
+      <_BuildInfoLines Include="// auto-generated from Directory.Build.props - do not edit" />
+      <_BuildInfoLines Include="namespace $(RootNamespace)" />
+      <_BuildInfoLines Include="{" />
+      <_BuildInfoLines Include="    internal static class BuildInfo" />
+      <_BuildInfoLines Include="    {" />
+      <_BuildInfoLines Include="        public const string Version = &quot;$(ModVersion)&quot;%3B" />
+      <_BuildInfoLines Include="        public const string ModGuid = &quot;$(ModGuid)&quot;%3B" />
+      <_BuildInfoLines Include="        public const string SptVersion = &quot;$(ModSptVersion)&quot;%3B" />
+      <_BuildInfoLines Include="        public const string BundleItemTpl = &quot;$(ModBundleItemTplId)&quot;%3B" />
+      <_BuildInfoLines Include="        public const string CloneSourceTpl = &quot;$(ModCloneSourceTplId)&quot;%3B" />
+      <_BuildInfoLines Include="        public const string CloneParentId = &quot;$(ModCloneParentId)&quot;%3B" />
+      <_BuildInfoLines Include="        public const string HandbookParentId = &quot;$(ModHandbookParentId)&quot;%3B" />
+      <_BuildInfoLines Include="    }" />
+      <_BuildInfoLines Include="}" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(BuildInfoFile)" Lines="@(_BuildInfoLines)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(BuildInfoFile)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(SkipDeploy)' != 'true'">
+    <PropertyGroup>
+      <DeployDir>$(SptServerDir)\user\mods\LoadAmmoAnimServer</DeployDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(DeployDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DeployDir)" />
+    <ItemGroup>
+      <StaticModFiles Include="$(ProjectDir)..\ServerModFiles\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(StaticModFiles)" DestinationFiles="@(StaticModFiles->'$(DeployDir)\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Message Text="Deployed server mod to $(DeployDir)" Importance="high" />
+  </Target>
+
+</Project>
